@@ -1,6 +1,6 @@
 # GPT 렌더링 참조 이미지 모음
 
-이 폴더 하나만 GPT에 넘기면 된다. 프롬프트 원문은 `labs/saju/docs/사주앱_캐릭터바이블_v1_2026-11-28.md` 7장.
+이 폴더 하나만 GPT에 넘기면 된다. **처음이면 `GPT_작업가이드.md`부터 읽는다** (단계별 붙여넣기 문장 포함). 프롬프트 원문은 `labs/saju/docs/사주앱_캐릭터바이블_v1_2026-11-28.md` 7장.
 이미지는 캔버스 원본(`design/source/`)에서 자동 생성 — 다시 만들려면 `cd labs/saju && NODE_PATH=$(npm root -g) node scripts/characters/export-handoff.mjs`
 
 ## 진행 순서와 첨부 파일
