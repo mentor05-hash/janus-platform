@@ -2,7 +2,7 @@
 // 캔버스 원본(design/source/*.dc.html)을 그대로 읽어 PNG로 렌더링한다 — 캔버스와 같은 그림이 보장된다.
 // 사용: cd labs/saju && NODE_PATH=$(npm root -g) node scripts/characters/export-handoff.mjs
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -76,9 +76,9 @@ async function png(html, file, { transparent = true, bg = '#FFFFFF' } = {}) {
 const row = (items, gap = 40, pad = 40) => `<div style="display:flex;gap:${gap}px;padding:${pad}px;align-items:flex-end">${items.join('')}</div>`;
 const grid = (items, cols, gap = 32, pad = 40) => `<div style="display:grid;grid-template-columns:repeat(${cols},auto);gap:${gap}px;padding:${pad}px">${items.join('')}</div>`;
 
-rmSync(OUT, { recursive: true, force: true });
-const dirs = ['1_만세', '2_십이지', '3_표정참고', '4_변형참고', '0_스타일참고'];
-dirs.forEach((d) => mkdirSync(join(OUT, d), { recursive: true }));
+// 생성물 폴더만 지운다(README·가이드·지침 문서는 보존)
+const dirs = ['1_만세', '2_십이지', '3_표정참고', '4_변형참고', '0_스타일참고', '업로드용'];
+dirs.forEach((d) => { rmSync(join(OUT, d), { recursive: true, force: true }); mkdirSync(join(OUT, d), { recursive: true }); });
 
 // 1. 만세
 await png(sized(mascotSvg('만세 정면'), 1024), join(OUT, '1_만세/만세_정면.png'));
@@ -108,5 +108,21 @@ for (const [tone, prop, name] of VARIANTS) await png(charSvg({ animal: 'dragon',
 await png(grid([sized(mascotSvg('만세 정면'), 300), ...ZODIAC.map(([animal, tone]) => charSvg({ animal, tone, size: 300 }))], 7, 20), join(OUT, '0_스타일참고/전체라인업.png'), { transparent: false });
 
 await browser.close();
+
+// ChatGPT 프로젝트 파일에 한 번에 올릴 수 있도록 필요한 파일만 평평하게 복사
+const UPLOAD = [
+  ['1_만세/만세_정면.png', 'A_만세_정면.png'],
+  ['1_만세/만세_턴어라운드.png', 'A_만세_턴어라운드.png'],
+  ...ZODIAC.map(([, , name], i) => {
+    const f = `${String(i + 1).padStart(2, '0')}_${name}.png`;
+    return [`2_십이지/${f}`, `B${f}`];
+  }),
+  ['3_표정참고/표정6종_용용.png', 'C_표정6종_용용.png'],
+  ['3_표정참고/표정6종_깡총.png', 'C_표정6종_깡총.png'],
+  ['4_변형참고/일주변형5종_용.png', 'D_일주변형5종_용.png'],
+  ['0_스타일참고/전체라인업.png', 'E_전체라인업.png'],
+  ['명령어사전.md', '명령어사전.md'],
+];
+for (const [from, to] of UPLOAD) copyFileSync(join(OUT, from), join(OUT, '업로드용', to));
 writeFileSync(join(OUT, '.generated'), new Date().toISOString() + '\n');
 console.log('완료:', OUT);
